@@ -136,7 +136,7 @@
 
     fileSystems."/home/moaaz/home" =
       { device = "/dev/disk/by-uuid/53dbd8f2-1a20-4cbc-96f7-6630e55efb15";
-        fsType = "exfat";
+        fsType = "ext4";
       };
 
     fileSystems."/boot" =
