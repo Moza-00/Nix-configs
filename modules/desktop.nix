@@ -74,6 +74,7 @@
         pkgs.bibata-cursors
         pkgs.brightnessctl
         pkgs.alsa-utils
+	pkgs.quickshell
       ];
     };
 
@@ -143,7 +144,6 @@
         dms-greeter = {
           enable = true;
           package = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
-          quickshell.package = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
           compositor = {
             name = "niri";
@@ -272,7 +272,6 @@
       dank-material-shell = {
         enable = true;
 
-        quickshell.package = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
         package = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
 

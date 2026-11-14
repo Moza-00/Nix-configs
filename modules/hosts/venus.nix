@@ -7,8 +7,7 @@
   flake.nixosConfigurations.venus = inputs.nixpkgs.lib.nixosSystem {
     modules = [
       self.nixosModules.desktop
-      self.nixosModules.kde
-      self.nixosModules.minecraft
+##      self.nixosModules.minecraft
       self.nixosModules.moaaz
       self.nixosModules.nixos
       self.nixosModules.venus
@@ -133,6 +132,11 @@
     fileSystems."/" =
       { device = "/dev/disk/by-uuid/77aed02e-3076-4f0f-82be-8dc45ebb1ad0";
         fsType = "ext4";
+      };
+
+    fileSystems."/home/moaaz/home" =
+      { device = "/dev/disk/by-uuid/53dbd8f2-1a20-4cbc-96f7-6630e55efb15";
+        fsType = "exfat";
       };
 
     fileSystems."/boot" =
