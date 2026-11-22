@@ -5,23 +5,23 @@
 }:
 {
   flake.nixosModules.moaaz = { config, pkgs, ... }: {
-#     # Enable sql(mariadb)
-#     services = {
-#       mysql = {
-#         enable = true;
-#         package = pkgs.mariadb;
-#       };
-#
-#
-#       # Localhost
-#       httpd = {
-#         enable = true;
-#         enablePHP = true;
-#         virtualHosts."localhost" = {
-#           documentRoot = "/home/moaaz/Code";
-#         };
-#       };
-#     };
+     # Enable sql(mariadb)
+     services = {
+       mysql = {
+         enable = true;
+         package = pkgs.mariadb;
+       };
+
+
+       # Localhost
+       httpd = {
+         enable = true;
+         enablePHP = true;
+         virtualHosts."localhost" = {
+           documentRoot = "/home/moaaz/Code";
+         };
+       };
+     };
 
 
     programs.zsh.enable = true;

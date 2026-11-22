@@ -6,10 +6,37 @@
 {
   flake.nixosModules.nixos = { pkgs, ... }: {
 
+    # ============================================================================
+    # Nix & Nixpkgs
+    # ============================================================================
 
+    nixpkgs = {
+      config = {
+        # Allow unfree packages
+        allowUnfree = true;
+      };
+    };
 
+    nix = {
+      enable = true;
 
+      settings = {
+        # Enable the nix-command and flakes experimental features
+        experimental-features = [ "nix-command" "flakes" ];
+
+        # Deduplicate the store to save disk space
+        auto-optimise-store = true;
+
+        substituters = [
+          "https://cache.nixos.org"
+        ];
+      };
+    };
+
+    # ============================================================================
     # Fonts
+    # ============================================================================
+
     fonts = {
       packages = [
         pkgs.nerd-fonts.jetbrains-mono
@@ -19,43 +46,59 @@
       ];
     };
 
-    ## environment
+    # ============================================================================
+    # Environment
+    # ============================================================================
+
     environment = {
 
-      # variables
+      # Session variables (XDG base directories and PATH)
       sessionVariables = rec {
         XDG_CACHE_HOME = "$HOME/.local/var/cache";
         XDG_CONFIG_HOME = "$HOME/.local/etc";
         XDG_DATA_HOME = "$HOME/.local/share";
         XDG_STATE_HOME = "$HOME/.local/var/state";
         ZDOTDIR = "$XDG_CONFIG_HOME/zsh";
-  
+
         XDG_BIN_HOME = "$HOME/.local/bin";
         PATH = [
           "${XDG_BIN_HOME}"
         ];
       };
-  
-      # system pkgs
+
+      # System packages
       systemPackages = with pkgs; [
+        # System utilities
         bemenu
         brightnessctl
-        xwayland-satellite
         cacert
         curl
         fail2ban
         home-manager
         linux-firmware
         pulsemixer
-        php
-        qimgv
-        steam-run
         tree
+        unzip
+
+        # Development & tools
+        php
+        steam-run
+        socat
+        nmap
+
+        # Media & applications
+        qimgv
+        xwayland-satellite
+
+        # Gaming
         umu-launcher
         unityhub
         unrar
-        unzip
-        virt-manager
+
+        # Virtualization
+        #virt-manager
+
+        # Custom packages from flake inputs
         self.packages.${pkgs.stdenv.hostPlatform.system}.kitty
         self.packages.${pkgs.stdenv.hostPlatform.system}.niri
         self.packages.${pkgs.stdenv.hostPlatform.system}.yazi
@@ -64,6 +107,9 @@
       ];
     };
 
+    # ============================================================================
+    # XDG & Default Applications
+    # ============================================================================
 
     xdg = {
       portal = {
@@ -91,129 +137,30 @@
       };
     };
 
-    nixpkgs = {
-      config = {
-        # allow unfree packages
-        allowUnfree = true;
-      };
-    };
+    # ============================================================================
+    # Programs
+    # ============================================================================
 
-    # Enable steam
+    # Steam
     programs.steam = {
-
-    enable = true;
-#       remotePlay.openFirewall = true;        # For Steam Remote Play
-#       dedicatedServer.openFirewall = true;   # For hosting Source servers
-#       localNetworkGameTransfers.openFirewall = true; # For local network game transfers
-
+      enable = true;
+      # remotePlay.openFirewall = true;             # For Steam Remote Play
+      # dedicatedServer.openFirewall = true;        # For hosting Source servers
+      # localNetworkGameTransfers.openFirewall = true; # For local network game transfers
     };
 
-    programs.gamemode.enable = true;         # Enable GameMode for performance
-    programs.gamescope.enable = true;        # Enable Gamescope compositor
+    # Gaming performance
+    programs.gamemode.enable = true;   # GameMode for performance
+    programs.gamescope.enable = true;  # Gamescope compositor
 
-    # Command line
+    # Shell
     programs = {
       zsh = {
         enable = true;
       };
     };
-  
-    nix = {
-      enable = true;
 
-      settings = {
-        # nix-command and flake
-        experimental-features = [ "nix-command" "flakes" ];
-        # other stuff
-        auto-optimise-store = true;
-        substituters = [
-          "https://cache.nixos.org"
-        ];
-      };
-    };
-  
-    ## security
-    security = {
-      pam = {
-        services = {
-          su = {
-            requireWheel = true;
-          };
-  
-          system-login = {
-            failDelay = {
-              enable = true;
-              delay = 4000000;
-            };
-          };
-        };
-      };
-  
-      # polkit
-      polkit = {
-        enable = true;
-      };
-  
-      # rtkit
-      rtkit = {
-        enable = true;
-      };
-    };
-  
-    ## services
-    services = {
-
-      # dbus
-      dbus = {
-        enable = true;
-        implementation = "broker";
-      };
-  
-      flatpak = {
-        enable = true;
-      };
-
-
-      # Enable the OpenSSH daemon.
-      openssh = {
-        enable = true;
-
-        # require public key authentication for better security
-        settings = {
-          PasswordAuthentication = false;
-          KbdInteractiveAuthentication = false;
-          PermitRootLogin = "no";
-          AllowUsers = [ "moaaz" ];
-        };
-      };
-  
-      # pipewire
-      pipewire = {
-        enable = true;
-  
-        alsa = {
-          enable = true;
-          support32Bit = true;
-        };
-  
-        pulse = {
-          enable = true;
-        };
-  
-        wireplumber = {
-          enable = true;
-        };
-      };
-  
-      udisks2 = {
-        enable = true;
-      };
-    };
-
-
-
-
-    # Nix-ld
+    # nix-ld (run unpatched dynamically linked binaries)
     programs.nix-ld = {
       enable = true;
       libraries = with pkgs; [
@@ -233,5 +180,92 @@
         libogg                # Ogg container format
       ];
     };
+
+    # ============================================================================
+    # Security
+    # ============================================================================
+
+    security = {
+      pam = {
+        services = {
+          # Only members of the wheel group can use su
+          su = {
+            requireWheel = true;
+          };
+
+          # Delay after failed system logins (delay is in microseconds)
+          system-login = {
+            failDelay = {
+              enable = true;
+              delay = 4000000;
+            };
+          };
+        };
+      };
+
+      # Polkit for privilege escalation prompts
+      polkit = {
+        enable = true;
+      };
+
+      # Realtime scheduling for audio
+      rtkit = {
+        enable = true;
+      };
+    };
+
+    # ============================================================================
+    # Services
+    # ============================================================================
+
+    services = {
+
+      # D-Bus message bus
+      dbus = {
+        enable = true;
+        implementation = "broker";
+      };
+
+      # Flatpak application support
+      flatpak = {
+        enable = true;
+      };
+
+      # OpenSSH daemon: key-based authentication only
+      openssh = {
+        enable = true;
+
+        settings = {
+          PasswordAuthentication = false;
+          KbdInteractiveAuthentication = false;
+          PermitRootLogin = "no";
+          AllowUsers = [ "moaaz" ];
+        };
+      };
+
+      # PipeWire audio
+      pipewire = {
+        enable = true;
+
+        alsa = {
+          enable = true;
+          support32Bit = true;
+        };
+
+        pulse = {
+          enable = true;
+        };
+
+        wireplumber = {
+          enable = true;
+        };
+      };
+
+      # Disk mounting and management
+      udisks2 = {
+        enable = true;
+      };
+    };
   };
 }
+

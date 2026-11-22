@@ -5,12 +5,15 @@
   ...
 }:
 {
+  # System-level NixOS desktop configuration
   flake.nixosModules.desktop = { lib, pkgs, ... }: {
+    # Home Manager user configuration embedded in the NixOS module
     home-manager = {
       users = {
         moaaz = {
           home = {
             pointerCursor = {
+              enable = true;
               name = "Bibata-Modern-Classic";
               package = pkgs.bibata-cursors;
               size = 24;
@@ -26,30 +29,30 @@
       };
     };
 
-    ## boot
+    ## Boot & display splash configuration
     boot = {
       consoleLogLevel = 0;
       initrd.verbose = false;
 
       loader = {
         timeout = 0;
-  
+
         systemd-boot = {
           enable = true;
           editor = false;
         };
-  
+
         efi = {
           canTouchEfiVariables = true;
         };
       };
-  
+
       plymouth = {
         enable = true;
         theme = "catppuccin-mocha";
 
         themePackages = [
-          ( pkgs.catppuccin-plymouth.override { variant = "mocha"; })
+          (pkgs.catppuccin-plymouth.override { variant = "mocha"; })
         ];
       };
 
@@ -63,48 +66,49 @@
         "udev.log_priority=3"
       ];
     };
-  
-    ## environment
-    environment = {
-      pathsToLink = ["/share/applications" "/share/xdg-desktop-portal"];
 
-      # system packages
+    ## Environment & system-wide packages
+    environment = {
+      pathsToLink = [ "/share/applications" "/share/xdg-desktop-portal" ];
+
+      # Core system utilities and compositor/shell dependencies
       systemPackages = [
+        inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default
         pkgs.waylock
         pkgs.bibata-cursors
         pkgs.brightnessctl
         pkgs.alsa-utils
-	pkgs.quickshell
       ];
     };
 
-    ## networking
+    ## Networking & firewall
     networking = {
       useDHCP = lib.mkDefault true;
-  
-      # firewall
+
+      # Firewall
       firewall = {
         enable = true;
         allowPing = false;
       };
-  
-      # networkmanager
+
+      # NetworkManager
       networkmanager = {
         enable = true;
       };
     };
-  
-    ## hardware
+
+    ## Hardware & power management
     hardware = {
       graphics = {
         enable = true;
       };
     };
-    
+
     powerManagement = {
       enable = true;
     };
-    
+
+    ## System-level programs
     programs = {
       dsearch = {
         enable = true;
@@ -120,30 +124,32 @@
         package = self.packages.${pkgs.stdenv.hostPlatform.system}.niri;
       };
     };
-    
-    ## security
+
+    ## Security & privileges
     security = {
-      # polkit
+      # Polkit
       polkit = {
         enable = true;
       };
-    
-      # rtkit
+
+      # Rtkit
       rtkit = {
         enable = true;
       };
     };
-    
-    ## services
+
+    ## System services
     services = {
       accounts-daemon = {
         enable = true;
       };
 
+      # Display manager / greeter for Niri
       displayManager = {
         dms-greeter = {
           enable = true;
           package = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
+          quickshell.package = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
           compositor = {
             name = "niri";
@@ -156,16 +162,16 @@
           ];
 
           logs = {
-            save = true; 
+            save = true;
             path = "/tmp/dms-greeter.log";
           };
         };
       };
 
-      # keyd
+      # Key remapping daemon (CapsLock acts as Esc on tap, Ctrl when held)
       keyd = {
         enable = true;
-    
+
         keyboards = {
           default = {
             ids = [ "*" ];
@@ -178,49 +184,49 @@
         };
       };
 
-      # kmscon
-     kmscon = {
-      enable = true;
+      # Accelerated TTY console with Catppuccin-style palette
+      kmscon = {
+        enable = true;
 
-      config = {
-        hwaccel = true;
-        "font-size" = 24;
+        config = {
+          hwaccel = true;
+          "font-size" = 24;
 
-        "palette" = "custom";
-        "palette-black" = "30,30,46";
-        "palette-red" = "243,139,168";
-        "palette-green" = "166,227,161";
-        "palette-yellow" = "249,226,175";
-        "palette-blue" = "137,180,250";
-        "palette-magenta" = "245,194,231";
-        "palette-cyan" = "148,226,213";
-        "palette-light-grey" = "186,194,222";
-        "palette-dark-grey" = "88,91,112";
-        "palette-light-red" = "243,139,168";
-        "palette-light-green" = "166,227,161";
-        "palette-light-yellow" = "249,226,175";
-        "palette-light-blue" = "137,180,250";
-        "palette-light-magenta" = "245,194,231";
-        "palette-light-cyan" = "148,226,213";
-        "palette-white" = "166,173,200";
-        "palette-foreground" = "186,194,222";
-        "palette-background" = "30,30,46";
+          "palette" = "custom";
+          "palette-black" = "30,30,46";
+          "palette-red" = "243,139,168";
+          "palette-green" = "166,227,161";
+          "palette-yellow" = "249,226,175";
+          "palette-blue" = "137,180,250";
+          "palette-magenta" = "245,194,231";
+          "palette-cyan" = "148,226,213";
+          "palette-light-grey" = "186,194,222";
+          "palette-dark-grey" = "88,91,112";
+          "palette-light-red" = "243,139,168";
+          "palette-light-green" = "166,227,161";
+          "palette-light-yellow" = "249,226,175";
+          "palette-light-blue" = "137,180,250";
+          "palette-light-magenta" = "245,194,231";
+          "palette-light-cyan" = "148,226,213";
+          "palette-white" = "166,173,200";
+          "palette-foreground" = "186,194,222";
+          "palette-background" = "30,30,46";
+        };
       };
-    };
 
-      # pipewire
+      # Audio server
       pipewire = {
         enable = true;
-    
+
         alsa = {
           enable = true;
           support32Bit = true;
         };
-    
+
         pulse = {
           enable = true;
         };
-    
+
         wireplumber = {
           enable = true;
         };
@@ -236,14 +242,13 @@
     };
   };
 
-
-
-
+  # Home Manager desktop module
   flake.homeModules.desktop = { config, pkgs, ... }: {
     imports = [
       inputs.dms.homeModules.dank-material-shell
     ];
 
+    # User-level desktop, media, password, and CLI packages
     home.packages = with pkgs; [
       antigravity-fhs
       brave
@@ -261,6 +266,7 @@
       zathura
     ];
 
+    # Secret service backed by local password store
     services = {
       pass-secret-service = {
         enable = true;
@@ -269,17 +275,19 @@
     };
 
     programs = {
+      # DankMaterialShell (DMS) bar, launcher, lockscreen, and OSD
       dank-material-shell = {
         enable = true;
 
+        quickshell.package = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        dgop.package = inputs.dgop.packages.${pkgs.stdenv.hostPlatform.system}.default;
         package = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
-
 
         enableAudioWavelength = true;
         enableCalendarEvents = true;
-#         enableDynamicTheming = true;
+        # enableDynamicTheming = true;
         enableSystemMonitoring = true;
-#         enableVPN = true;
+        # enableVPN = true;
 
         systemd = {
           enable = true;
@@ -287,10 +295,11 @@
         };
 
         settings = {
+          # Theme & visual styling
           currentThemeName = "custom";
           currentThemeCategory = "registry";
           customThemeFile = "/home/moaaz/.config/DankMaterialShell/themes/catppuccin/theme.json";
-          
+
           registryThemeVariants = {
             catppuccin = {
               dark = {
@@ -299,7 +308,7 @@
               };
             };
           };
-          
+
           runUserMatugenTemplates = false;
           popupTransparency = 1;
           dockTransparency = 1;
@@ -332,23 +341,26 @@
           modalElevationEnabled = true;
           popoutElevationEnabled = true;
           barElevationEnabled = false;
-          
+
+          # Privacy indicators
           showPrivacyButton = true;
           privacyShowMicIcon = true;
           privacyShowCameraIcon = true;
           privacyShowScreenShareIcon = true;
-          
+
+          # Control center quick toggles (kept disabled Wi-Fi/Bluetooth from File 1)
           controlCenterWidgets = [
             { id = "volumeSlider"; enabled = true; width = 50; }
             { id = "brightnessSlider"; enabled = true; width = 50; }
-            { id = "wifi"; enabled = true; width = 50; }
-            { id = "bluetooth"; enabled = true; width = 50; }
+            { id = "wifi"; disabled = true; width = 50; }
+            { id = "bluetooth"; disabled = true; width = 50; }
             { id = "audioOutput"; enabled = true; width = 50; }
             { id = "audioInput"; enabled = true; width = 50; }
             { id = "nightMode"; enabled = true; width = 50; }
             { id = "darkMode"; enabled = true; width = 50; }
           ];
-          
+
+          # Workspaces, audio visualizer, and top bar app behavior
           showWorkspaceIndex = false;
           showWorkspaceName = false;
           showWorkspacePadding = false;
@@ -392,7 +404,7 @@
           runningAppsCurrentWorkspace = true;
           runningAppsGroupByApp = false;
           runningAppsCurrentMonitor = false;
-          
+
           appIdSubstitutions = [
             {
               pattern = "^steam_app_(\\d+)$";
@@ -400,7 +412,8 @@
               type = "regex";
             }
           ];
-          
+
+          # Greeter, launcher, and cursor settings
           centeringMode = "index";
           clockDateFormat = "";
           lockDateFormat = "";
@@ -425,11 +438,11 @@
           sortAppsAlphabetically = false;
           appLauncherGridColumns = 7;
           spotlightCloseNiriOverview = true;
-          
+
           spotlightSectionViewModes = {
             apps = "list";
           };
-          
+
           appDrawerSectionViewModes = {};
           niriOverviewOverlayEnabled = true;
           dankLauncherV2Size = "compact";
@@ -442,7 +455,7 @@
           weatherEnabled = true;
           networkPreference = "auto";
           iconTheme = "System Default";
-          
+
           cursorSettings = {
             theme = "Bibata-Modern-Ice";
             size = 24;
@@ -451,7 +464,8 @@
               hideAfterInactiveMs = 0;
             };
           };
-          
+
+          # Fonts, launcher branding, sounds, and power timeouts
           launcherLogoMode = "os";
           launcherLogoCustomPath = "";
           launcherLogoColorOverride = "primary";
@@ -502,7 +516,8 @@
           syncModeWithPortal = true;
           terminalsAlwaysDark = false;
           runDmsMatugenTemplates = false;
-          
+
+          # Dock, lockscreen, notifications, and OSD
           showDock = false;
           notificationOverlayEnabled = false;
           notificationPopupShadowEnabled = true;
@@ -556,7 +571,8 @@
           osdAudioOutputEnabled = true;
           powerActionConfirm = true;
           powerActionHoldDuration = 0.5;
-          
+
+          # Power menu grid layout & custom keyboard shortcuts from File 1
           powerMenuActions = [
             "reboot"
             "logout"
@@ -566,15 +582,15 @@
             "hibernate"
             "restart"
           ];
-          
+
           powerMenuDefaultAction = "logout";
-          powerMenuGridLayout = false;
-          customPowerActionLock = "";
-          customPowerActionLogout = "";
-          customPowerActionSuspend = "";
-          customPowerActionHibernate = "";
-          customPowerActionReboot = "";
-          customPowerActionPowerOff = "";
+          powerMenuGridLayout = true;
+          customPowerActionLock = "L";
+          customPowerActionLogout = "Q";
+          customPowerActionSuspend = "S";
+          customPowerActionHibernate = "H";
+          customPowerActionReboot = "R";
+          customPowerActionPowerOff = "P";
           updaterHideWidget = false;
           updaterUseCustomCommand = false;
           updaterCustomCommand = "";
@@ -582,13 +598,14 @@
           displayNameMode = "system";
           screenPreferences = {};
           showOnLastDisplay = {};
-          
+
+          # Output & top bar configuration
           niriOutputSettings = {
             "HDMI-A-1" = {
               vrrOnDemand = null;
             };
           };
-          
+
           barConfigs = [
             {
               id = "default";
@@ -649,7 +666,8 @@
               clickThrough = false;
             }
           ];
-          
+
+          # Desktop clock widget
           desktopClockEnabled = false;
           desktopClockStyle = "analog";
           desktopClockTransparency = 0.8;
@@ -675,7 +693,8 @@
           desktopClockWidth = 280;
           desktopClockHeight = 180;
           desktopClockDisplayPreferences = [ "all" ];
-          
+
+          # System monitor widget
           systemMonitorEnabled = false;
           systemMonitorShowHeader = true;
           systemMonitorTransparency = 0.8;
@@ -713,14 +732,15 @@
           systemMonitorWidth = 320;
           systemMonitorHeight = 480;
           systemMonitorDisplayPreferences = [ "all" ];
-          
+
           configVersion = 6;
         };
-        
-        #session = {};
-        #clipboardSettings = {};
+
+        # session = {};
+        # clipboardSettings = {};
       };
 
+      # Password store with Wayland clipboard support and extensions
       password-store = {
         enable = true;
         package = pkgs.pass-wayland.withExtensions (ext: with ext; [ pass-otp pass-import pass-genphrase ]);
@@ -731,6 +751,7 @@
         };
       };
 
+      # Qutebrowser with Catppuccin palette and Base16 theme variables
       qutebrowser = {
         enable = true;
 

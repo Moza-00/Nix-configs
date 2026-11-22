@@ -7,8 +7,15 @@
       url = "github:NixOS/nixpkgs/nixos-unstable";
     };
 
+
+
     # Nix minecraft
     nix-minecraft.url = "github:Infinidoge/nix-minecraft";
+
+    # dgop
+    dgop = {
+      url = "github:AvengeMedia/dgop";
+    };
 
     # Quickshell
     quickshell = {
@@ -58,14 +65,15 @@
     };
   };
 
-  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } ({ withSystem, ... }: {
     systems = [ "x86_64-linux" ]; 
     imports = [
     inputs.home-manager.flakeModules.home-manager
     inputs.wrappers.flakeModules.wrappers
+
     (inputs.import-tree ./modules)
     ];
 
-
-  };
+  });
 }
+
