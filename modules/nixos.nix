@@ -82,9 +82,12 @@
 
         # Development & tools
         php
+	netcat
+	nmap
+	socat
         steam-run
-        socat
-        nmap
+	subfinder
+        
 
         # Media & applications
         qimgv
