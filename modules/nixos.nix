@@ -73,6 +73,7 @@
         brightnessctl
         cacert
         curl
+	dhcpcd
         fail2ban
         home-manager
         linux-firmware
@@ -87,6 +88,8 @@
 	socat
         steam-run
 	subfinder
+	tcpdump
+	vscodium
         
 
         # Media & applications
@@ -94,6 +97,7 @@
         xwayland-satellite
 
         # Gaming
+	prismlauncher
         umu-launcher
         unityhub
         unrar
