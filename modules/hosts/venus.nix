@@ -12,7 +12,7 @@
     modules = [
       self.nixosModules.desktop
 
-      # self.nixosModules.minecraft   # disabled
+      self.nixosModules.minecraft   # disabled
 
       self.nixosModules.moaaz
       self.nixosModules.nixos
