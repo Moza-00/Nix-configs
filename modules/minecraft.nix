@@ -10,16 +10,52 @@
     imports = [ inputs.nix-minecraft.nixosModules.minecraft-servers ];
     nixpkgs.overlays = [ inputs.nix-minecraft.overlay ];
 
-    systemd.services.minecraft-server-home-server.serviceConfig.ProtectHome = lib.mkForce "false";
 
-    systemd.services.minecraft-server-home-server = {
-      startLimitIntervalSec = lib.mkForce 300;
-      startLimitBurst = 5;
-      serviceConfig.RestartSec = 15;
+    systemd = {
+
+      services = {
+
+        minecraft-server-home-server = {
+
+            # Server start options
+
+            startLimitIntervalSec = lib.mkForce 300; # within Seconds
+            startLimitBurst = lib.mkForce 5; # Max Restarts
+
+          serviceConfig = {
+
+            # Server accessing options
+
+            ProtectHome = lib.mkForce "false";
+
+            # Server start options
+
+            Restart = "always";
+            RestartSec = 15;
+
+#             # Identify what the server is
+#
+#             User = "minecraft";
+#             WorkingDirectory = "/srv/minecraft/home-server";
+#             ExecStart = "${pkgs.minecraft-server}/bin/minecraft-server -Xmx4096M";
+
+
+
+
+          };
+        };
+      };
     };
 
+    users = {
 
-    users.users.moaaz.homeMode = "711";
+      users = {
+
+        moaaz.homeMode = "711";
+
+
+      };
+    };
 
 
     services = {
@@ -37,11 +73,11 @@
             enable = true;
             openFirewall = true;
 
-            package = pkgs.fabricServers.fabric-26_1.override {
+            package = pkgs.fabricServers.fabric-26_4.override {
               jre_headless = pkgs.openjdk25_headless;
             };
 
-            jvmOpts = "-Xms2048M -Xmx2048M";
+            jvmOpts = "-Xms2048M -Xmx4096M";
 
             serverProperties = {
               gamemode = "survival";
