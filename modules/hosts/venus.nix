@@ -10,10 +10,10 @@
   flake.nixosConfigurations.venus = inputs.nixpkgs.lib.nixosSystem {
 
     modules = [
+
       self.nixosModules.desktop
-
-      self.nixosModules.minecraft   # disabled
-
+      self.nixosModules.minecraft
+      self.nixosModules.scripts
       self.nixosModules.moaaz
       self.nixosModules.nixos
       self.nixosModules.venus
@@ -139,6 +139,9 @@
         ];
       };
     };
+
+    
+    services.xserver.videoDrivers = [ "intel" ]; 
 
     # CPU microcode updates
     hardware.cpu.intel.updateMicrocode =

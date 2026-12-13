@@ -93,6 +93,7 @@
       # ---- Keybindings ----
 
       binds = {
+
         # Locking, power menu, and monitor power-off
         "Mod+Backspace".spawn = [ "dms" "ipc" "lock" "lock" ];
         "Mod+Shift+Backspace".spawn = [ "dms" "ipc" "powermenu" "toggle" ];
@@ -102,25 +103,39 @@
           };
         };
 
-	"Pause" = _: {
+        # Volume Controls
+        "Pause" = _: {
+
             content = {
+
             spawn = [ "pulsemixer" "--change-volume" "+5" ];
-        };
 
-        props = {
-            allow-when-locked = true;
-          };
-        };
+            };
 
-        "Scroll_Lock" = _: {
-            content = {
-            spawn = [ "pulsemixer" "--change-volume" "-5" ];
-          };
+            props = {
+                allow-when-locked = true;
+              };
+            };
 
-   	props = {
-            allow-when-locked = true;
-          };
-        };
+            "Scroll_Lock" = _: {
+
+                content = {
+
+                spawn = [ "pulsemixer" "--change-volume" "-5" ];
+
+                };
+
+                props = {
+                  allow-when-locked = true;
+                };
+              };
+
+              # Check ears
+
+
+              "Mod+Alt+Pause".spawn = [ "check-ear" "right" ];
+              "Mod+Alt+Scroll_Lock".spawn = [ "check-ear" "right" ];
+
 
 
 
