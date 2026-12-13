@@ -134,12 +134,11 @@
 
 
               "Mod+Alt+Pause".spawn = [ "check-ear" "right" ];
-              "Mod+Alt+Scroll_Lock".spawn = [ "check-ear" "right" ];
+              "Mod+Alt+Scroll_Lock".spawn = [ "check-ear" "left" ];
 
 
 
 
-	
 
         # Launchers and applications
         "Mod+D".spawn = [ "${self.packages.${pkgs.stdenv.hostPlatform.system}.bemenu}/bin/bemenu-run" ];
